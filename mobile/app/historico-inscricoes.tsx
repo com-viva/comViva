@@ -101,22 +101,22 @@ export default function HistoricoInscricoesScreen() {
         }
     > = {
         AGENDADO: {
-            texto: 'Agendado',
+            texto: 'agendado',
             cor: '#FFF0D9',
             corTexto: '#C77700',
         },
         EM_ANDAMENTO: {
-            texto: 'Em andamento',
+            texto: 'em andamento',
             cor: '#E0F4E5',
             corTexto: '#23843D',
         },
         CONCLUIDO: {
-            texto: 'Concluído',
+            texto: 'concluído',
             cor: '#E0F4E5',
             corTexto: '#23843D',
         },
         CANCELADO: {
-            texto: 'Cancelado',
+            texto: 'cancelado',
             cor: '#FCE4E4',
             corTexto: '#D32F2F',
         },
@@ -159,22 +159,21 @@ export default function HistoricoInscricoesScreen() {
     }
 
 
+
     function renderInscricao({ item }: { item: EventoHistorico }) {
         const TypedMaskedView = MaskedView as ComponentType<MaskedViewProps>;
 
-        const agendado = item.evento.status === 'AGENDADO';
         const cancelada = item.statusInscricao === 'CANCELADA';
+        const agendado = item.evento.status === 'AGENDADO' && !cancelada;
         const statusEvento = statusConfig[item.evento.status];
-
-        const podeCancelar =
-            item.statusInscricao === 'REALIZADA' &&
-            item.evento.status === 'AGENDADO';
+        const cardCancelado = cancelada || item.evento.status === 'CANCELADO';
+        const podeCancelar = item.statusInscricao === 'REALIZADA' && item.evento.status === 'AGENDADO';
 
         const conteudoCard = (
             <View
                 style={[
                     styles.card,
-                    cancelada && styles.cardApagado,
+                    cardCancelado && styles.cardApagado,
                 ]}
             >
                 <View style={styles.badgeContainer}>
@@ -191,7 +190,7 @@ export default function HistoricoInscricoesScreen() {
                                 { color: statusEvento.corTexto },
                             ]}
                         >
-                            {statusEvento.texto}
+                            Evento {statusEvento.texto}
                         </Text>
                     </View>
                 </View>
@@ -235,7 +234,7 @@ export default function HistoricoInscricoesScreen() {
                     {item.evento.endereco}
                 </Text>
 
-                {item.evento.status !== 'CONCLUIDO' && (
+                {(item.evento.status !== 'CONCLUIDO' || cancelada) && (
                     <View style={styles.badgeContainer}>
                         <View
                             style={[
@@ -288,7 +287,9 @@ export default function HistoricoInscricoesScreen() {
                     styles.cardBorder,
                     {
                         borderWidth: 1,
-                        borderColor: statusEvento.corTexto,
+                        borderColor: cardCancelado
+                            ? statusConfig.CANCELADO.corTexto
+                            : statusEvento.corTexto,
                     },
                 ]}
             >
@@ -296,6 +297,7 @@ export default function HistoricoInscricoesScreen() {
             </View>
         );
     }
+
 
 
     const eventosFiltrados = eventos.filter((item) =>
@@ -383,7 +385,11 @@ const styles = StyleSheet.create({
 
 
     titulo: {
-        width: '100%',
+        fontSize: 20,
+        fontWeight: 'bold',
+        marginBottom: 20,
+        color: Colors.text.primary,
+        textTransform: 'uppercase',
     },
 
     filtros: {
