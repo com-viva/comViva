@@ -1,6 +1,7 @@
-from typing import Optional
-from pydantic import BaseModel
 from datetime import datetime
+from typing import Optional
+
+from pydantic import BaseModel, Field
 
 
 class GerarDescricaoRequest(BaseModel):
@@ -10,7 +11,7 @@ class GerarDescricaoRequest(BaseModel):
     subcategoria: Optional[str] = None
     dataHora: datetime
     endereco: Optional[str] = None
-    ultimasDescricoes: list[str] = []
+    ultimasDescricoes: list[str] = Field(default_factory=list)
 
 
 class GerarDescricaoResponse(BaseModel):

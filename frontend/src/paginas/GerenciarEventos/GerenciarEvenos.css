@@ -1,0 +1,240 @@
+
+.gerenciar-eventos-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 0 48px;
+  box-sizing: border-box;
+}
+
+.gerenciar-eventos-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.gerenciar-eventos-destaque {
+  color: #8746cb;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.gerenciar-eventos-header h1 {
+  margin: 10px 0;
+  font-size: clamp(27px, 4vw, 38px);
+  color: #282239;
+}
+
+.gerenciar-eventos-header p {
+  margin: 0;
+  color: #716c80;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.gerenciar-eventos-botao-criar,
+.gerenciar-eventos-vazio button {
+  border: none;
+  border-radius: 12px;
+  padding: 14px 22px;
+  background: linear-gradient(100deg, #ff5757, #8c52ff);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.gerenciar-eventos-botao-criar:hover,
+.gerenciar-eventos-vazio button:hover {
+  filter: brightness(1.05);
+}
+
+.gerenciar-eventos-filtros {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.gerenciar-eventos-filtros label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #39324c;
+}
+
+.gerenciar-eventos-filtros select {
+  min-height: 46px;
+  padding: 12px 16px;
+  border: 1px solid #e7e1ea;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #39324c;
+  font: inherit;
+}
+
+.gerenciar-eventos-filtros select:focus {
+  border-color: #9748f7;
+  outline: 2px solid rgba(151, 72, 247, 0.15);
+}
+
+.gerenciar-eventos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.gerenciar-eventos-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #eee6f1;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(44, 27, 61, 0.05);
+}
+
+.gerenciar-eventos-card-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gerenciar-eventos-status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f0e8fa;
+  color: #8746cb;
+}
+
+.status-agendado {
+  background: #edf4ff;
+  color: #2959a3;
+}
+
+.status-em_andamento {
+  background: #fff4dc;
+  color: #96600c;
+}
+
+.status-concluido {
+  background: #eaf8f0;
+  color: #237a55;
+}
+
+.status-cancelado {
+  background: #fff0f0;
+  color: #c62828;
+}
+
+.gerenciar-eventos-categoria {
+  color: #8746cb;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gerenciar-eventos-card h2 {
+  margin: 18px 0 10px;
+  font-size: 21px;
+  color: #282239;
+}
+
+.gerenciar-eventos-descricao {
+  color: #716c80;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.gerenciar-eventos-dados {
+  margin-top: 12px;
+}
+
+.gerenciar-eventos-dados p {
+  margin: 9px 0;
+  color: #716c80;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.gerenciar-eventos-dados strong {
+  color: #39324c;
+}
+
+.gerenciar-eventos-card-acoes {
+  margin-top: auto;
+  padding-top: 22px;
+}
+
+.gerenciar-eventos-card-acoes button {
+  width: 100%;
+  padding: 12px 18px;
+  border: 1px solid #8746cb;
+  border-radius: 12px;
+  background: transparent;
+  color: #8746cb;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.gerenciar-eventos-card-acoes button:hover {
+  background: #f6efff;
+}
+
+.gerenciar-eventos-vazio {
+  padding: 48px 24px;
+  border: 1px solid #eee6f1;
+  border-radius: 20px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.gerenciar-eventos-vazio h2 {
+  color: #282239;
+}
+
+.gerenciar-eventos-vazio p,
+.gerenciar-eventos-mensagem {
+  color: #716c80;
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  .gerenciar-eventos-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gerenciar-eventos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gerenciar-eventos-filtros {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gerenciar-eventos-botao-criar {
+    width: 100%;
+  }
+
+  .gerenciar-eventos-card {
+    padding: 20px;
+  }
+}

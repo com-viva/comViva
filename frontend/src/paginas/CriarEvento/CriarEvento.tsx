@@ -7,6 +7,7 @@ import {
 } from '../../services/eventosWeb'
 import type { Categoria, Subcategoria } from '../../services/eventosWeb'
 import { useModal } from '../../componentes/Modal/ModalContext'
+import { gerarDescricaoEvento } from '../../services/gerarDescricaoEvento'
 import './CriarEvento.css'
 
 interface CriarEventoProps {
@@ -94,6 +95,8 @@ export default function CriarEvento({ token }: CriarEventoProps) {
   const [erroCategorias, setErroCategorias] = useState('')
   const [erroSubcategorias, setErroSubcategorias] = useState('')
   const [publicando, setPublicando] = useState(false)
+  const [gerandoDescricao, setGerandoDescricao] = useState(false)
+  const [descricaoSugerida, setDescricaoSugerida] = useState<string | null>(null)
 
   const [tocados, setTocados] = useState<Partial<Record<Campo, boolean>>>({})
   const [tentouEnviar, setTentouEnviar] = useState(false)
@@ -178,9 +181,58 @@ export default function CriarEvento({ token }: CriarEventoProps) {
     return () => { ativo = false }
   }, [categoriaId, token])
 
+  async function handleGerarDescricao() {
+    if (gerandoDescricao || publicando) return
+
+    const camposIA: Campo[] = [
+      'nome', 'categoriaId', 'nivel', 'dataHora', 'endereco'
+    ]
+    const errosAtuais = validarFormulario(dados)
+    const camposInvalidos = camposIA.filter(campo => Boolean(errosAtuais[campo]))
+
+    if (camposInvalidos.length > 0 || erroCategorias) {
+      setTocados(anterior => ({
+        ...anterior,
+        ...Object.fromEntries(camposIA.map(campo => [campo, true]))
+      }))
+      const primeiro = camposInvalidos[0] ?? 'categoriaId'
+      const id = primeiro === 'nome' ? 'nomeEvento' : primeiro
+      document.getElementById(id)?.focus()
+      return
+    }
+
+    setGerandoDescricao(true)
+    setDescricaoSugerida(null)
+    try {
+      const sugestao = await gerarDescricaoEvento({
+        nomeEvento: nome.trim(),
+        nivelEvento: nivel,
+        categoriaId: Number(categoriaId),
+        subcategoriaId: subcategoriaId ? Number(subcategoriaId) : null,
+        dataHora,
+        endereco: endereco.trim()
+      }, token)
+      setDescricaoSugerida(sugestao)
+    } catch (error) {
+      exibirErro(error instanceof Error
+        ? error.message
+        : 'Não foi possível gerar a descrição.')
+    } finally {
+      setGerandoDescricao(false)
+    }
+  }
+
+  function aceitarDescricaoSugerida() {
+    if (!descricaoSugerida?.trim()) return
+    setDescricao(descricaoSugerida.trim())
+    setTocados(anterior => ({ ...anterior, descricao: true }))
+    setDescricaoSugerida(null)
+    document.getElementById('descricaoEvento')?.focus()
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (publicando) return
+    if (publicando || gerandoDescricao) return
 
     setTentouEnviar(true)
     const errosAtuais = validarFormulario(dados)
@@ -214,6 +266,7 @@ export default function CriarEvento({ token }: CriarEventoProps) {
       setCapacidadeMax('')
       setCategoriaId('')
       setSubcategoriaId('')
+      setDescricaoSugerida(null)
       setTocados({})
       setTentouEnviar(false)
 
@@ -251,6 +304,51 @@ export default function CriarEvento({ token }: CriarEventoProps) {
               onChange={e => setDescricao(e.target.value)} onBlur={() => marcarTocado('descricao')}
               placeholder="Conte um pouco sobre a atividade..." required {...acessibilidadeCampo('descricao')} />
             {erroCampo('descricao')}
+            <p className="criar-evento-ajuda">
+              Você pode escrever sua própria descrição ou solicitar uma sugestão de IA.
+              O texto da IA só será utilizado depois que você revisar e aceitar.
+            </p>
+          </div>
+
+          <div className="criar-evento-ia">
+            <button
+              type="button"
+              className="criar-evento-botao-ia"
+              onClick={handleGerarDescricao}
+              disabled={gerandoDescricao || publicando || carregandoCategorias}
+            >
+              {gerandoDescricao ? 'Gerando sugestão...' : 'Gerar descrição com IA'}
+            </button>
+            <p className="criar-evento-ajuda">
+              Informe nome, categoria, nível, data e local antes de gerar.
+            </p>
+            {descricaoSugerida !== null && (
+              <div className="criar-evento-sugestao">
+                <label htmlFor="descricaoSugerida">Sugestão da IA — revise antes de usar</label>
+                <textarea
+                  id="descricaoSugerida"
+                  rows={5}
+                  value={descricaoSugerida}
+                  onChange={e => setDescricaoSugerida(e.target.value)}
+                />
+                <div className="criar-evento-sugestao-acoes">
+                  <button
+                    type="button"
+                    onClick={aceitarDescricaoSugerida}
+                    disabled={!descricaoSugerida.trim()}
+                  >
+                    Usar descrição revisada
+                  </button>
+                  <button
+                    type="button"
+                    className="criar-evento-botao-secundario"
+                    onClick={() => setDescricaoSugerida(null)}
+                  >
+                    Descartar sugestão
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="criar-evento-grid">
@@ -335,7 +433,7 @@ export default function CriarEvento({ token }: CriarEventoProps) {
 
         <div className="criar-evento-acoes">
           <p>Revise as informações antes de publicar o evento.</p>
-          <button type="submit" disabled={publicando || carregandoCategorias}>
+          <button type="submit" disabled={publicando || gerandoDescricao || carregandoCategorias}>
             {publicando ? 'Publicando...' : 'Publicar evento'}
           </button>
         </div>
