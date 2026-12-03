@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { formatarData, formatarHora } from '../../componentes/EventoCard'
+import { formatarData, formatarHora } from '../../componentes/Evento/EventoCardComponente'
 import { buscarEventoPorId, buscarInscricoes, cancelarInscricao, criarInscricao } from '../../services/eventosWeb'
 import type { EventoWeb } from '../../services/eventosWeb'
 import './DetalhesEvento.css'

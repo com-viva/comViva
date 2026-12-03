@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { EventoCard } from '../../componentes/EventoCard'
+import { EventoCard } from '../../componentes/Evento/EventoCardComponente'
 import { buscarEventoPorId, buscarInscricoes, cancelarInscricao } from '../../services/eventosWeb'
 import type { EventoWeb } from '../../services/eventosWeb'
 

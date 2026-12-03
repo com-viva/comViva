@@ -2,16 +2,78 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   buscarCategorias,
-  buscarSubcategorias
+  buscarSubcategorias,
+  publicarEvento
 } from '../../services/eventosWeb'
-import type {
-  Categoria,
-  Subcategoria
-} from '../../services/eventosWeb'
+import type { Categoria, Subcategoria } from '../../services/eventosWeb'
+import { useModal } from '../../componentes/Modal/ModalContext'
 import './CriarEvento.css'
 
 interface CriarEventoProps {
   token: string
+}
+
+type Campo =
+  | 'nome'
+  | 'descricao'
+  | 'categoriaId'
+  | 'subcategoriaId'
+  | 'dataHora'
+  | 'endereco'
+  | 'capacidadeMin'
+  | 'capacidadeMax'
+  | 'nivel'
+
+type ErrosFormulario = Partial<Record<Campo, string>>
+
+interface DadosFormulario {
+  nome: string
+  descricao: string
+  categoriaId: string
+  subcategoriaId: string
+  dataHora: string
+  endereco: string
+  capacidadeMin: string
+  capacidadeMax: string
+  nivel: string
+}
+
+function validarFormulario(dados: DadosFormulario): ErrosFormulario {
+  const erros: ErrosFormulario = {}
+
+  if (!dados.nome.trim()) erros.nome = 'Informe o nome do evento.'
+  if (!dados.descricao.trim()) erros.descricao = 'Informe a descrição do evento.'
+  if (!dados.categoriaId) erros.categoriaId = 'Selecione uma categoria.'
+  if (!dados.endereco.trim()) erros.endereco = 'Informe o local do evento.'
+  if (!dados.nivel) erros.nivel = 'Selecione o nível da atividade.'
+
+  if (!dados.dataHora) {
+    erros.dataHora = 'Informe a data e o horário do evento.'
+  } else {
+    const data = new Date(dados.dataHora)
+    if (!Number.isFinite(data.getTime()) || data <= new Date()) {
+      erros.dataHora = 'A data do evento deve ser futura.'
+    }
+  }
+
+  const minimo = Number(dados.capacidadeMin)
+  const maximo = Number(dados.capacidadeMax)
+
+  if (!dados.capacidadeMin.trim()) {
+    erros.capacidadeMin = 'Informe a capacidade mínima.'
+  } else if (!Number.isInteger(minimo) || minimo < 1) {
+    erros.capacidadeMin = 'Informe um número inteiro maior que zero.'
+  }
+
+  if (!dados.capacidadeMax.trim()) {
+    erros.capacidadeMax = 'Informe a capacidade máxima.'
+  } else if (!Number.isInteger(maximo) || maximo < 1) {
+    erros.capacidadeMax = 'Informe um número inteiro maior que zero.'
+  } else if (!erros.capacidadeMin && minimo > maximo) {
+    erros.capacidadeMax = 'A capacidade máxima deve ser maior ou igual à mínima.'
+  }
+
+  return erros
 }
 
 export default function CriarEvento({ token }: CriarEventoProps) {
@@ -27,299 +89,254 @@ export default function CriarEvento({ token }: CriarEventoProps) {
 
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [subcategorias, setSubcategorias] = useState<Subcategoria[]>([])
-
   const [carregandoCategorias, setCarregandoCategorias] = useState(true)
   const [carregandoSubcategorias, setCarregandoSubcategorias] = useState(false)
-
   const [erroCategorias, setErroCategorias] = useState('')
+  const [erroSubcategorias, setErroSubcategorias] = useState('')
+  const [publicando, setPublicando] = useState(false)
+
+  const [tocados, setTocados] = useState<Partial<Record<Campo, boolean>>>({})
+  const [tentouEnviar, setTentouEnviar] = useState(false)
+  const { exibirInformacao, exibirErro } = useModal()
+
+  const dados: DadosFormulario = {
+    nome, descricao, dataHora, endereco, nivel,
+    capacidadeMin, capacidadeMax, categoriaId, subcategoriaId
+  }
+  const erros = validarFormulario(dados)
+
+  function marcarTocado(campo: Campo) {
+    setTocados(anterior => ({ ...anterior, [campo]: true }))
+  }
+
+  function mensagemCampo(campo: Campo): string | undefined {
+    return tentouEnviar || tocados[campo] ? erros[campo] : undefined
+  }
+
+  function acessibilidadeCampo(campo: Campo) {
+    const invalido = Boolean(mensagemCampo(campo))
+    return {
+      'aria-invalid': invalido,
+      'aria-describedby': invalido ? `erro-${campo}` : undefined
+    }
+  }
+
+  function erroCampo(campo: Campo) {
+    const mensagem = mensagemCampo(campo)
+    return mensagem ? (
+      <p className="criar-evento-erro-campo" id={`erro-${campo}`} role="alert">
+        {mensagem}
+      </p>
+    ) : null
+  }
 
   useEffect(() => {
     let ativo = true
-
     async function carregarCategorias() {
       setCarregandoCategorias(true)
       setErroCategorias('')
-
       try {
-        const dados = await buscarCategorias(token)
-
-        if (ativo) {
-          setCategorias(dados)
-        }
+        const resposta = await buscarCategorias(token)
+        if (ativo) setCategorias(resposta)
       } catch (error) {
         if (ativo) {
           console.error('Erro ao buscar categorias:', error)
-          setErroCategorias(
-            'Não foi possível carregar as categorias.'
-          )
+          setErroCategorias('Não foi possível carregar as categorias.')
         }
       } finally {
-        if (ativo) {
-          setCarregandoCategorias(false)
-        }
+        if (ativo) setCarregandoCategorias(false)
       }
     }
-
-    carregarCategorias()
-
-    return () => {
-      ativo = false
-    }
+    void carregarCategorias()
+    return () => { ativo = false }
   }, [token])
 
   useEffect(() => {
     let ativo = true
-
     setSubcategorias([])
-
+    setErroSubcategorias('')
     if (!categoriaId) {
       setCarregandoSubcategorias(false)
-      return () => {
-        ativo = false
-      }
+      return () => { ativo = false }
     }
 
     async function carregarSubcategorias() {
       setCarregandoSubcategorias(true)
-      setErroCategorias('')
-
       try {
-        const dados = await buscarSubcategorias(
-          Number(categoriaId),
-          token
-        )
-
-        if (ativo) {
-          setSubcategorias(dados)
-        }
+        const resposta = await buscarSubcategorias(Number(categoriaId), token)
+        if (ativo) setSubcategorias(resposta)
       } catch (error) {
         if (ativo) {
           console.error('Erro ao buscar subcategorias:', error)
-          setErroCategorias(
-            'Não foi possível carregar as subcategorias.'
-          )
+          setErroSubcategorias('Não foi possível carregar as subcategorias.')
         }
       } finally {
-        if (ativo) {
-          setCarregandoSubcategorias(false)
-        }
+        if (ativo) setCarregandoSubcategorias(false)
       }
     }
-
-    carregarSubcategorias()
-
-    return () => {
-      ativo = false
-    }
+    void carregarSubcategorias()
+    return () => { ativo = false }
   }, [categoriaId, token])
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (publicando) return
 
+    setTentouEnviar(true)
+    const errosAtuais = validarFormulario(dados)
+    if (Object.keys(errosAtuais).length > 0 || erroCategorias) {
+      const primeiroCampo = (Object.keys(errosAtuais)[0] ?? 'categoriaId') as Campo
+      document.getElementById(primeiroCampo === 'nome' ? 'nomeEvento' :
+        primeiroCampo === 'descricao' ? 'descricaoEvento' : primeiroCampo)?.focus()
+      return
+    }
+
+    setPublicando(true)
+    try {
+      await publicarEvento({
+        nome: nome.trim(),
+        descricao: descricao.trim(),
+        dataHora,
+        capacidadeMin: Number(capacidadeMin),
+        capacidadeMax: Number(capacidadeMax),
+        endereco: endereco.trim(),
+        nivel,
+        categoriaId: Number(categoriaId),
+        subcategoriaId: subcategoriaId ? Number(subcategoriaId) : null
+      }, token)
+
+      setNome('')
+      setDescricao('')
+      setDataHora('')
+      setEndereco('')
+      setNivel('')
+      setCapacidadeMin('')
+      setCapacidadeMax('')
+      setCategoriaId('')
+      setSubcategoriaId('')
+      setTocados({})
+      setTentouEnviar(false)
+
+      exibirInformacao('Evento publicado com sucesso!', 'Evento criado')
+    } catch (error) {
+      exibirErro(error instanceof Error ? error.message : 'Não foi possível publicar o evento.')
+    } finally {
+      setPublicando(false)
+    }
   }
 
   return (
     <main className="criar-evento-page">
       <header className="criar-evento-header">
-        <span className="criar-evento-destaque">
-          COMPARTILHE EXPERIÊNCIAS
-        </span>
-
+        <span className="criar-evento-destaque">COMPARTILHE EXPERIÊNCIAS</span>
         <h1>Criar evento</h1>
-
-        <p>
-          Organize uma atividade e conecte pessoas
-          por meio de novas experiências.
-        </p>
+        <p>Organize uma atividade e conecte pessoas por meio de novas experiências.</p>
       </header>
 
-      <form className="criar-evento-form" onSubmit={handleSubmit}>
+      <form className="criar-evento-form" onSubmit={handleSubmit} noValidate>
         <section className="criar-evento-card">
           <h2>Informações do evento</h2>
 
           <div className="criar-evento-campo">
             <label htmlFor="nomeEvento">Nome do evento</label>
-            <input
-              id="nomeEvento"
-              type="text"
-              value={nome}
-              onChange={e => setNome(e.target.value)}
-              placeholder="Ex.: Oficina de pintura"
-              required
-            />
+            <input id="nomeEvento" type="text" value={nome}
+              onChange={e => setNome(e.target.value)} onBlur={() => marcarTocado('nome')}
+              placeholder="Ex.: Oficina de pintura" required {...acessibilidadeCampo('nome')} />
+            {erroCampo('nome')}
           </div>
 
           <div className="criar-evento-campo">
             <label htmlFor="descricaoEvento">Descrição</label>
-            <textarea
-              id="descricaoEvento"
-              rows={5}
-              value={descricao}
-              onChange={e => setDescricao(e.target.value)}
-              placeholder="Conte um pouco sobre a atividade..."
-              required
-            />
-
-            <p className="criar-evento-ajuda">
-        
-            </p>
+            <textarea id="descricaoEvento" rows={5} value={descricao}
+              onChange={e => setDescricao(e.target.value)} onBlur={() => marcarTocado('descricao')}
+              placeholder="Conte um pouco sobre a atividade..." required {...acessibilidadeCampo('descricao')} />
+            {erroCampo('descricao')}
           </div>
 
           <div className="criar-evento-grid">
             <div className="criar-evento-campo">
-              <label htmlFor="categoria">Categoria</label>
-
-              <select
-                id="categoria"
-                value={categoriaId}
-                onChange={e => {
-                  setCategoriaId(e.target.value)
-                  setSubcategoriaId('')
-                }}
-                disabled={carregandoCategorias}
-                required
-              >
-                <option value="">
-                  {carregandoCategorias
-                    ? 'Carregando categorias...'
-                    : 'Selecione uma categoria'}
-                </option>
-
+              <label htmlFor="categoriaId">Categoria</label>
+              <select id="categoriaId" value={categoriaId}
+                onChange={e => { setCategoriaId(e.target.value); setSubcategoriaId('') }}
+                onBlur={() => marcarTocado('categoriaId')}
+                disabled={carregandoCategorias} required {...acessibilidadeCampo('categoriaId')}>
+                <option value="">{carregandoCategorias ? 'Carregando categorias...' : 'Selecione uma categoria'}</option>
                 {categorias.map(categoria => (
-                  <option
-                    key={categoria.id}
-                    value={categoria.id}
-                  >
-                    {categoria.nome}
-                  </option>
+                  <option key={categoria.id} value={categoria.id}>{categoria.nome}</option>
                 ))}
               </select>
+              {erroCampo('categoriaId')}
+              {erroCategorias && <p className="criar-evento-erro-campo" role="alert">{erroCategorias}</p>}
             </div>
 
             <div className="criar-evento-campo">
-              <label htmlFor="subcategoria">
-                Subcategoria (opcional)
-              </label>
-
-              <select
-                id="subcategoria"
-                value={subcategoriaId}
+              <label htmlFor="subcategoriaId">Subcategoria (opcional)</label>
+              <select id="subcategoriaId" value={subcategoriaId}
                 onChange={e => setSubcategoriaId(e.target.value)}
-                disabled={
-                  !categoriaId || carregandoSubcategorias
-                }
-              >
-                <option value="">
-                  {carregandoSubcategorias
-                    ? 'Carregando subcategorias...'
-                    : 'Sem subcategoria'}
-                </option>
-
+                disabled={!categoriaId || carregandoSubcategorias}>
+                <option value="">{carregandoSubcategorias ? 'Carregando subcategorias...' : 'Sem subcategoria'}</option>
                 {subcategorias.map(subcategoria => (
-                  <option
-                    key={subcategoria.id}
-                    value={subcategoria.id}
-                  >
-                    {subcategoria.nome}
-                  </option>
+                  <option key={subcategoria.id} value={subcategoria.id}>{subcategoria.nome}</option>
                 ))}
               </select>
+              {erroSubcategorias && <p className="criar-evento-erro-campo" role="alert">{erroSubcategorias}</p>}
             </div>
           </div>
-
-          {erroCategorias && (
-            <p className="criar-evento-erro" role="alert">
-              {erroCategorias}
-            </p>
-          )}
         </section>
 
         <section className="criar-evento-card">
           <h2>Data e local</h2>
-
           <div className="criar-evento-campo">
             <label htmlFor="dataHora">Data e horário</label>
-            <input
-              id="dataHora"
-              type="datetime-local"
-              value={dataHora}
-              onChange={e => setDataHora(e.target.value)}
-              required
-            />
+            <input id="dataHora" type="datetime-local" value={dataHora}
+              onChange={e => setDataHora(e.target.value)} onBlur={() => marcarTocado('dataHora')}
+              required {...acessibilidadeCampo('dataHora')} />
+            {erroCampo('dataHora')}
           </div>
-
           <div className="criar-evento-campo">
             <label htmlFor="endereco">Local do evento</label>
-            <input
-              id="endereco"
-              type="text"
-              value={endereco}
-              onChange={e => setEndereco(e.target.value)}
-              placeholder="Informe o endereço da atividade"
-              required
-            />
+            <input id="endereco" type="text" value={endereco}
+              onChange={e => setEndereco(e.target.value)} onBlur={() => marcarTocado('endereco')}
+              placeholder="Informe o endereço da atividade" required {...acessibilidadeCampo('endereco')} />
+            {erroCampo('endereco')}
           </div>
         </section>
 
         <section className="criar-evento-card">
           <h2>Participantes</h2>
-
           <div className="criar-evento-grid">
             <div className="criar-evento-campo">
-              <label htmlFor="capacidadeMin">
-                Mínimo de participantes
-              </label>
-
-              <input
-                id="capacidadeMin"
-                type="number"
-                min="1"
-                value={capacidadeMin}
-                onChange={e => setCapacidadeMin(e.target.value)}
-                required
-              />
+              <label htmlFor="capacidadeMin">Mínimo de participantes</label>
+              <input id="capacidadeMin" type="number" min="1" step="1" value={capacidadeMin}
+                onChange={e => setCapacidadeMin(e.target.value)} onBlur={() => marcarTocado('capacidadeMin')}
+                required {...acessibilidadeCampo('capacidadeMin')} />
+              {erroCampo('capacidadeMin')}
             </div>
-
             <div className="criar-evento-campo">
-              <label htmlFor="capacidadeMax">
-                Máximo de participantes
-              </label>
-
-              <input
-                id="capacidadeMax"
-                type="number"
-                min="1"
-                value={capacidadeMax}
-                onChange={e => setCapacidadeMax(e.target.value)}
-                required
-              />
+              <label htmlFor="capacidadeMax">Máximo de participantes</label>
+              <input id="capacidadeMax" type="number" min="1" step="1" value={capacidadeMax}
+                onChange={e => setCapacidadeMax(e.target.value)} onBlur={() => marcarTocado('capacidadeMax')}
+                required {...acessibilidadeCampo('capacidadeMax')} />
+              {erroCampo('capacidadeMax')}
             </div>
           </div>
-
           <div className="criar-evento-campo">
             <label htmlFor="nivel">Nível da atividade</label>
-
-            <select
-              id="nivel"
-              value={nivel}
-              onChange={e => setNivel(e.target.value)}
-              required
-            >
+            <select id="nivel" value={nivel} onChange={e => setNivel(e.target.value)}
+              onBlur={() => marcarTocado('nivel')} required {...acessibilidadeCampo('nivel')}>
               <option value="">Selecione o nível</option>
               <option value="INICIANTE">Iniciante</option>
               <option value="INTERMEDIARIO">Intermediário</option>
               <option value="AVANCADO">Avançado</option>
             </select>
+            {erroCampo('nivel')}
           </div>
         </section>
 
         <div className="criar-evento-acoes">
-          <p>
-            
-          </p>
-
-          <button type="submit" disabled>
-            Publicar evento
+          <p>Revise as informações antes de publicar o evento.</p>
+          <button type="submit" disabled={publicando || carregandoCategorias}>
+            {publicando ? 'Publicando...' : 'Publicar evento'}
           </button>
         </div>
       </form>

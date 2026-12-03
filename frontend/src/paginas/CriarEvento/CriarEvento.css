@@ -1,4 +1,3 @@
-
 .criar-evento-page {
   width: 100%;
   max-width: 1000px;
@@ -154,6 +153,35 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+.criar-evento-form .criar-evento-campo .criar-evento-erro-campo {
+  margin: 5px 0 0;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.criar-evento-form .criar-evento-campo input[aria-invalid="true"],
+.criar-evento-form .criar-evento-campo select[aria-invalid="true"],
+.criar-evento-form .criar-evento-campo textarea[aria-invalid="true"] {
+  border-color: #dc2626;
+  background-color: #fffafa;
+}
+
+.criar-evento-form .criar-evento-campo input[aria-invalid="true"]:focus,
+.criar-evento-form .criar-evento-campo select[aria-invalid="true"]:focus,
+.criar-evento-form .criar-evento-campo textarea[aria-invalid="true"]:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+  outline: none;
+}
+
+.criar-evento-form .criar-evento-campo:has([aria-invalid="true"]) label {
+  color: #dc2626;
+}
+
 
 @media (max-width: 600px) {
   .criar-evento-page {

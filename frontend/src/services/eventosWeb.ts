@@ -58,3 +58,50 @@ export const buscarSubcategorias = (categoriaId: number, token: string) => chama
 export const buscarInscricoes = (token: string) => chamada<Inscricao[]>('/inscricoes/usuario', token)
 export const criarInscricao = (eventoId: number, token: string) => chamada<void>(`/inscricoes/evento/${eventoId}`, token, { method: 'POST' })
 export const cancelarInscricao = (id: number, token: string) => chamada<void>(`/inscricoes/${id}`, token, { method: 'PATCH' })
+
+
+export interface CriarEventoRequest {
+  nome: string
+  descricao: string
+  dataHora: string
+  capacidadeMin: number
+  capacidadeMax: number
+  endereco: string
+  nivel: string
+  categoriaId: number
+  subcategoriaId: number | null
+}
+
+export async function publicarEvento(
+  evento: CriarEventoRequest,
+  token: string
+): Promise<void> {
+  const response = await fetch('/api/eventos', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify(evento)
+  })
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      throw new Error('Sua sessão expirou. Faça login novamente.')
+    }
+
+    if (response.status === 400) {
+      throw new Error(
+        'Os dados do evento são inválidos. Verifique o formulário.'
+      )
+    }
+
+    if (response.status === 403) {
+      throw new Error(
+        'Você não possui permissão para criar eventos.'
+      )
+    }
+
+    throw new Error('Não foi possível publicar o evento.')
+  }
+}

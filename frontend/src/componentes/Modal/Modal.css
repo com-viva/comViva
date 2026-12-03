@@ -1,0 +1,144 @@
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  box-sizing: border-box;
+
+  background: rgba(27, 20, 40, 0.48);
+  backdrop-filter: blur(4px);
+}
+
+.modal-mensagem {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px 28px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+
+  border-radius: 22px;
+  background: #ffffff;
+
+  box-shadow: 0 20px 60px rgba(27, 20, 40, 0.2);
+
+  text-align: center;
+  animation: modal-entrada 0.2s ease-out;
+}
+
+.modal-mensagem .modal-icone {
+  width: 64px;
+  height: 64px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.modal-mensagem--informacao .modal-icone {
+  background: #eaf8f0;
+  color: #237a55;
+}
+
+.modal-mensagem--atencao .modal-icone {
+  background: #fff4dc;
+  color: #b7791f;
+}
+
+.modal-mensagem--erro .modal-icone {
+  background: #fff0f0;
+  color: #c62828;
+}
+
+.modal-mensagem h2 {
+  margin: 0;
+  color: #282239;
+
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.modal-mensagem p {
+  margin: 0;
+
+  max-width: 340px;
+
+  color: #716c80;
+  font-size: 15px;
+  line-height: 1.6;
+
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.modal-mensagem .modal-botao {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 12px;
+  padding: 12px 20px;
+
+  border: none;
+  border-radius: 12px;
+
+  background: linear-gradient(100deg, #ff5757, #8c52ff);
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.modal-mensagem .modal-botao:hover {
+  filter: brightness(1.05);
+}
+
+.modal-mensagem .modal-botao:focus-visible {
+  outline: 3px solid #8c52ff;
+  outline-offset: 3px;
+}
+
+@keyframes modal-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-mensagem {
+    padding: 28px 22px;
+    border-radius: 18px;
+  }
+
+  .modal-mensagem h2 {
+    font-size: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-mensagem {
+    animation: none;
+  }
+}

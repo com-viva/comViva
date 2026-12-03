@@ -1,0 +1,73 @@
+
+import { useCallback, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import ModalMensagem from './ModalMensagem'
+import type { TipoModal } from './ModalMensagem'
+import { ModalContext } from './ModalContext'
+
+interface ModalProviderProps {
+    children: ReactNode
+}
+
+interface DadosModal {
+    tipo: TipoModal
+    titulo: string
+    mensagem: string
+}
+
+export default function ModalProvider({
+    children
+}: ModalProviderProps) {
+    const [modal, setModal] = useState<DadosModal | null>(null)
+
+    const fecharModal = useCallback(() => {
+        setModal(null)
+    }, [])
+
+    const exibirInformacao = useCallback((
+        mensagem: string,
+        titulo = 'Informação'
+    ) => {
+        setModal({
+            tipo: 'informacao',
+            titulo,
+            mensagem
+        })
+    }, [])
+
+    const exibirAtencao = useCallback((
+        mensagem: string,
+        titulo = 'Atenção'
+    ) => {
+        setModal({
+            tipo: 'atencao',
+            titulo,
+            mensagem
+        })
+    }, [])
+
+    const exibirErro = useCallback((
+        mensagem: string,
+        titulo = 'Erro'
+    ) => {
+        setModal({tipo: 'erro', titulo, mensagem})
+    }, [])
+
+    const contexto = useMemo(() => ({exibirInformacao, exibirAtencao, exibirErro, fecharModal}),
+     [exibirInformacao, exibirAtencao, exibirErro, fecharModal])
+
+    return (
+        <ModalContext.Provider value={contexto}>
+            {children}
+
+            {modal && (
+                <ModalMensagem
+                    tipo={modal.tipo}
+                    titulo={modal.titulo}
+                    mensagem={modal.mensagem}
+                    onFechar={fecharModal}
+                />
+            )}
+        </ModalContext.Provider>
+    )
+}
