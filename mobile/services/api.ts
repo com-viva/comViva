@@ -9,6 +9,16 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use(async (config) => {
+    const url = config.url ?? "";
+    const metodo = config.method?.toUpperCase();
+    const endpointPublico = url.startsWith("/auth/") ||
+        (url === "/usuarios" && metodo === "POST");
+
+    if (endpointPublico) {
+        delete config.headers.Authorization;
+        return config;
+    }
+
     const token = await obterToken();
 
     if (token) {
