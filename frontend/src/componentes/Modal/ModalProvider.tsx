@@ -2,6 +2,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import ModalMensagem from './ModalMensagem'
+import ModalConfirmacao from './ModalConfirmacao'
 import type { TipoModal } from './ModalMensagem'
 import { ModalContext } from './ModalContext'
 
@@ -13,6 +14,7 @@ interface DadosModal {
     tipo: TipoModal
     titulo: string
     mensagem: string
+    aoConfirmar?: () => void
 }
 
 export default function ModalProvider({
@@ -53,21 +55,40 @@ export default function ModalProvider({
         setModal({tipo: 'erro', titulo, mensagem})
     }, [])
 
-    const contexto = useMemo(() => ({exibirInformacao, exibirAtencao, exibirErro, fecharModal}),
-     [exibirInformacao, exibirAtencao, exibirErro, fecharModal])
+    const exibirConfirmacao = useCallback((
+        mensagem: string,
+        aoConfirmar: () => void,
+        titulo = 'Confirmar cancelamento'
+    ) => {
+        setModal({ tipo: 'atencao', titulo, mensagem, aoConfirmar })
+    }, [])
+
+    const contexto = useMemo(() => ({exibirInformacao, exibirAtencao, exibirErro, exibirConfirmacao, fecharModal}),
+     [exibirInformacao, exibirAtencao, exibirErro, exibirConfirmacao, fecharModal])
 
     return (
         <ModalContext.Provider value={contexto}>
             {children}
 
-            {modal && (
+            {modal && (modal.aoConfirmar ? (
+                <ModalConfirmacao
+                    titulo={modal.titulo}
+                    mensagem={modal.mensagem}
+                    onCancelar={fecharModal}
+                    onConfirmar={() => {
+                        const acao = modal.aoConfirmar
+                        fecharModal()
+                        acao?.()
+                    }}
+                />
+            ) : (
                 <ModalMensagem
                     tipo={modal.tipo}
                     titulo={modal.titulo}
                     mensagem={modal.mensagem}
                     onFechar={fecharModal}
                 />
-            )}
+            ))}
         </ModalContext.Provider>
     )
 }

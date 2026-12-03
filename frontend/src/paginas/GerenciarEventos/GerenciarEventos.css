@@ -1,4 +1,3 @@
-
 .gerenciar-eventos-page {
   width: 100%;
   max-width: 1100px;
@@ -238,3 +237,27 @@
     padding: 20px;
   }
 }
+
+
+.gerenciar-eventos-card-acoes { display: grid; gap: 10px; }
+.gerenciar-eventos-card-acoes .gerenciar-eventos-botao-cancelar {
+  color: #b42335; border-color: #b42335;
+}
+.gerenciar-eventos-card-acoes .gerenciar-eventos-botao-cancelar:hover { background: #fff1f1; }
+.gerenciar-eventos-card-acoes button:disabled { opacity: .6; cursor: wait; }
+.gerenciar-eventos-edicao { max-width: 720px; margin: 0 auto; }
+.gerenciar-eventos-edicao h2 { color: #282239; }
+.gerenciar-eventos-edicao p { color: #716c80; }
+.gerenciar-eventos-formulario { display: grid; gap: 16px; margin-top: 24px; }
+.gerenciar-eventos-formulario label { display: grid; gap: 8px; font-weight: 600; color: #39324c; }
+.gerenciar-eventos-formulario input,
+.gerenciar-eventos-formulario textarea,
+.gerenciar-eventos-formulario select {
+  box-sizing: border-box; width: 100%; border: 1px solid #dcd5e3; border-radius: 12px;
+  padding: 12px; font: inherit; background: white; color: #282239;
+}
+.gerenciar-eventos-formulario .gerenciar-eventos-erro { color: #b42335; }
+.gerenciar-eventos-form-acoes { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
+.gerenciar-eventos-form-acoes button { padding: 12px 22px; border-radius: 12px; border: 1px solid #8746cb; background: white; color: #8746cb; font: inherit; cursor: pointer; }
+.gerenciar-eventos-form-acoes button[type="submit"] { background: #8746cb; color: white; }
+.gerenciar-eventos-form-acoes button:disabled { opacity: .6; cursor: wait; }

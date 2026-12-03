@@ -142,3 +142,19 @@
     animation: none;
   }
 }
+
+
+.modal-confirmacao {
+  width: min(100%, 440px);
+  border: 0;
+  border-radius: 20px;
+  padding: 28px;
+  color: #282239;
+  box-shadow: 0 20px 60px rgba(27, 20, 40, 0.2);
+}
+.modal-confirmacao::backdrop { background: rgba(27,20,40,.5); }
+.modal-confirmacao h2 { margin: 0 0 12px; }
+.modal-confirmacao p { line-height: 1.6; color: #716c80; }
+.modal-confirmacao-acoes { display:flex; gap:12px; margin-top:24px; flex-wrap:wrap; }
+.modal-confirmacao-acoes button { flex:1; min-width:140px; padding:12px; border-radius:10px; border:1px solid #ddd; background:white; cursor:pointer; font:inherit; }
+.modal-confirmacao-acoes .modal-confirmacao-perigo { background:#bf2837; color:white; border-color:#bf2837; }

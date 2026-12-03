@@ -248,3 +248,22 @@ export async function buscarMeusEventos(
 
   return resposta.json() as Promise<MeuEvento[]>
 }
+
+export type AtualizarEventoRequest = Partial<CriarEventoRequest>
+
+export const atualizarEvento = (
+  id: number,
+  dados: AtualizarEventoRequest,
+  token: string
+): Promise<void> => chamada<void>(`/eventos/${id}`, token, {
+  method: 'PATCH',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(dados)
+})
+
+export const cancelarEvento = (
+  id: number,
+  token: string
+): Promise<void> => chamada<void>(`/eventos/${id}`, token, {
+  method: 'DELETE'
+})

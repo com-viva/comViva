@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import {
   buscarMeusEventos
@@ -6,6 +5,9 @@ import {
 import type {
   MeuEvento
 } from '../../services/eventosWeb'
+import { cancelarEvento } from '../../services/eventosWeb'
+import { useModal } from '../../componentes/Modal/ModalContext'
+import EditarEvento from './EditarEvento'
 import './GerenciarEventos.css'
 
 interface GerenciarEventosProps {
@@ -50,6 +52,27 @@ export default function GerenciarEventos({
   const [erro, setErro] = useState('')
   const [filtro, setFiltro] = useState('TODOS')
   const [atualizacao, setAtualizacao] = useState(0)
+  const [eventoEmEdicao, setEventoEmEdicao] = useState<MeuEvento | null>(null)
+  const [cancelandoId, setCancelandoId] = useState<number | null>(null)
+  const { exibirConfirmacao, exibirInformacao, exibirErro } = useModal()
+
+  function confirmarCancelamento(evento: MeuEvento) {
+    exibirConfirmacao(
+      `Deseja realmente cancelar o evento \"${evento.nome}\"? As inscrições associadas também serão canceladas.`,
+      async () => {
+        setCancelandoId(evento.id)
+        try {
+          await cancelarEvento(evento.id, token)
+          setAtualizacao(valor => valor + 1)
+          exibirInformacao('Evento cancelado com sucesso.', 'Evento cancelado')
+        } catch (e) {
+          exibirErro(e instanceof Error ? e.message : 'Não foi possível cancelar o evento.')
+        } finally {
+          setCancelandoId(null)
+        }
+      }
+    )
+  }
 
   useEffect(() => {
     let ativo = true
@@ -89,6 +112,23 @@ export default function GerenciarEventos({
   const eventosFiltrados = eventos.filter(evento =>
     filtro === 'TODOS' || evento.status === filtro
   )
+
+  if (eventoEmEdicao) {
+    return (
+      <main className="gerenciar-eventos-page">
+        <EditarEvento
+          key={eventoEmEdicao.id}
+          token={token}
+          evento={eventoEmEdicao}
+          onVoltar={() => setEventoEmEdicao(null)}
+          onSalvo={() => {
+            setEventoEmEdicao(null)
+            setAtualizacao(valor => valor + 1)
+          }}
+        />
+      </main>
+    )
+  }
 
   return (
     <main className="gerenciar-eventos-page">
@@ -245,6 +285,21 @@ export default function GerenciarEventos({
                     >
                       Ver detalhes
                     </button>
+                    {evento.status === 'AGENDADO' && (
+                      <>
+                        <button type="button" onClick={() => setEventoEmEdicao(evento)}>
+                          Editar evento
+                        </button>
+                        <button
+                          type="button"
+                          className="gerenciar-eventos-botao-cancelar"
+                          disabled={cancelandoId === evento.id}
+                          onClick={() => confirmarCancelamento(evento)}
+                        >
+                          {cancelandoId === evento.id ? 'Cancelando...' : 'Cancelar evento'}
+                        </button>
+                      </>
+                    )}
                   </div>
                 </article>
               ))}

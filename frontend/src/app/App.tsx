@@ -9,8 +9,9 @@ import logo from '../assets/logoComViva-sn.png'
 import './App.css'
 import Home from '../paginas/Home/Home'
 import CriarEvento from '../paginas/CriarEvento/CriarEvento'
+import GerenciarEventos from '../paginas/GerenciarEventos/GerenciarEventos'
 
-type Aba = 'eventos' | 'inscricoes' | 'criar-evento'
+type Aba = 'eventos' | 'inscricoes' | 'criar-evento' | 'gerenciar-eventos'
 type Autenticacao = 'login' | 'cadastro'
 
 export default function App() {
@@ -91,6 +92,8 @@ export default function App() {
 >
   Criar evento
 </button>
+            <button type="button" className={aba === 'gerenciar-eventos' ? 'ativo' : ''}
+              onClick={() => selecionarAba('gerenciar-eventos')}>Gerenciar eventos</button>
           </nav>
           <button type="button" className="cv-sair" onClick={sair}>Sair</button>
         </div>
@@ -119,14 +122,19 @@ export default function App() {
       onDetalhes={setEventoId}
       onSessaoExpirada={sessaoExpirada}
     />
-  ) : (
+  ) : aba === 'criar-evento' ? (
     <CriarEvento token={token} />
+  ) : (
+    <GerenciarEventos token={token} onAbrirEvento={setEventoId}
+      onCriarEvento={() => selecionarAba('criar-evento')} />
   )}
 </main>
 
       <nav className="cv-navegacao-mobile" aria-label="Navegação móvel">
         <button type="button" className={aba === 'eventos' ? 'ativo' : ''} onClick={() => selecionarAba('eventos')}><span aria-hidden="true">⌂</span>Início</button>
         <button type="button" className={aba === 'inscricoes' ? 'ativo' : ''} onClick={() => selecionarAba('inscricoes')}><span aria-hidden="true">▦</span>Inscrições</button>
+        <button type="button" className={aba === 'criar-evento' ? 'ativo' : ''} onClick={() => selecionarAba('criar-evento')}><span aria-hidden="true">＋</span>Criar</button>
+        <button type="button" className={aba === 'gerenciar-eventos' ? 'ativo' : ''} onClick={() => selecionarAba('gerenciar-eventos')}><span aria-hidden="true">▤</span>Gerenciar</button>
       </nav>
     </div>
   )
