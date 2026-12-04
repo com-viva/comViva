@@ -145,14 +145,6 @@ export default function GerenciarEventos({
             e consulte suas informações.
           </p>
         </div>
-
-        <button
-          type="button"
-          className="gerenciar-eventos-botao-criar"
-          onClick={onCriarEvento}
-        >
-          + Criar evento
-        </button>
       </header>
 
       <section className="gerenciar-eventos-conteudo">
