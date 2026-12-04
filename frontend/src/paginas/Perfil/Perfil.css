@@ -1,0 +1,260 @@
+.perfil-pagina {
+    width: 100%;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 32px 16px 64px;
+    box-sizing: border-box;
+}
+
+.perfil-cabecalho {
+    margin-bottom: 28px;
+}
+
+.perfil-subtitulo {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #8746cb;
+}
+
+.perfil-cabecalho h1 {
+    margin: 10px 0;
+    color: #282239;
+    font-size: clamp(28px, 4vw, 38px);
+}
+
+.perfil-cabecalho p {
+    color: #716c80;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.perfil-card {
+    padding: 36px;
+    border: 1px solid #eee6f1;
+    border-radius: 22px;
+    background: #ffffff;
+    box-shadow: 0 8px 28px rgba(44, 27, 61, 0.06);
+}
+
+.perfil-identificacao {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.perfil-avatar {
+    width: 105px;
+    height: 105px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff6b75, #8746cb);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.perfil-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.perfil-avatar span {
+    font-size: 42px;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.perfil-identificacao-dados {
+    min-width: 0;
+}
+
+.perfil-identificacao-dados h2 {
+    margin: 0 0 8px;
+    color: #282239;
+    font-size: 24px;
+    overflow-wrap: anywhere;
+}
+
+.perfil-identificacao-dados p {
+    margin: 0;
+    color: #716c80;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.perfil-divisor {
+    height: 1px;
+    background: #eee6f1;
+    margin: 30px 0;
+}
+
+.perfil-campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.perfil-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.perfil-campo-email {
+    grid-column: 1 / -1;
+}
+
+.perfil-campo label {
+    color: #8746a5;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.perfil-campo input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #e7ddec;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #282239;
+    font-family: inherit;
+    font-size: 15px;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+}
+
+.perfil-campo input[readonly] {
+    background: #faf8fc;
+    color: #514a5c;
+    cursor: default;
+}
+
+.perfil-campo input:not([readonly]):focus {
+    border-color: #8746cb;
+    outline: 2px solid rgba(135, 70, 203, 0.13);
+}
+
+.perfil-campo input[aria-invalid="true"] {
+    border-color: #d72d52;
+}
+
+.perfil-erro {
+    font-size: 12px;
+    color: #c62846;
+}
+
+.perfil-acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 14px;
+    margin-top: 34px;
+}
+
+.perfil-acoes button {
+    min-height: 48px;
+    padding: 13px 24px;
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.perfil-botao-principal {
+    border: none;
+    background: linear-gradient(100deg,
+            #ff5757,
+            #8c52ff);
+    color: #ffffff;
+}
+
+.perfil-botao-secundario {
+    border: 1px solid #8746cb;
+    color: #8746cb;
+    background: #ffffff;
+}
+
+.perfil-acoes button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.perfil-mensagem {
+    padding: 40px;
+    text-align: center;
+    color: #716c80;
+}
+
+.perfil-erro-carregamento {
+    padding: 40px 24px;
+    border: 1px solid #eee6f1;
+    border-radius: 20px;
+    background: #ffffff;
+    text-align: center;
+}
+
+.perfil-erro-carregamento h1 {
+    color: #282239;
+    font-size: 22px;
+}
+
+.perfil-erro-carregamento p {
+    color: #716c80;
+}
+
+.perfil-erro-carregamento button {
+    margin-top: 16px;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 12px;
+    color: #ffffff;
+    background: #8746cb;
+    cursor: pointer;
+}
+
+@media (max-width: 700px) {
+    .perfil-pagina {
+        padding: 22px 12px 100px;
+    }
+
+    .perfil-card {
+        padding: 22px 18px;
+        border-radius: 18px;
+    }
+
+    .perfil-identificacao {
+        flex-direction: column;
+        text-align: center;
+        gap: 16px;
+    }
+
+    .perfil-avatar {
+        width: 100px;
+        height: 100px;
+    }
+
+    .perfil-identificacao-dados h2 {
+        font-size: 21px;
+    }
+
+    .perfil-campos {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .perfil-campo-email {
+        grid-column: auto;
+    }
+
+    .perfil-acoes {
+        flex-direction: column-reverse;
+    }
+
+    .perfil-acoes button {
+        width: 100%;
+    }
+}
