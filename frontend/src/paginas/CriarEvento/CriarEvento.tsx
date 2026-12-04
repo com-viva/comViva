@@ -39,6 +39,19 @@ interface DadosFormulario {
   nivel: string
 }
 
+function obterContextoDescricao(dados: DadosFormulario): string {
+  return JSON.stringify({
+    nome: dados.nome.trim(),
+    categoriaId: dados.categoriaId,
+    subcategoriaId: dados.subcategoriaId,
+    dataHora: dados.dataHora,
+    endereco: dados.endereco.trim(),
+    capacidadeMin: dados.capacidadeMin.trim(),
+    capacidadeMax: dados.capacidadeMax.trim(),
+    nivel: dados.nivel
+  })
+}
+
 function validarFormulario(dados: DadosFormulario): ErrosFormulario {
   const erros: ErrosFormulario = {}
 
@@ -73,7 +86,6 @@ function validarFormulario(dados: DadosFormulario): ErrosFormulario {
   } else if (!erros.capacidadeMin && minimo > maximo) {
     erros.capacidadeMax = 'A capacidade máxima deve ser maior ou igual à mínima.'
   }
-
   return erros
 }
 
@@ -97,16 +109,26 @@ export default function CriarEvento({ token }: CriarEventoProps) {
   const [publicando, setPublicando] = useState(false)
   const [gerandoDescricao, setGerandoDescricao] = useState(false)
   const [descricaoSugerida, setDescricaoSugerida] = useState<string | null>(null)
+  const [contextoSugestao, setContextoSugestao] = useState<string | null>(null)
+  const [contextoDescricaoAceita, setContextoDescricaoAceita] = useState<string | null>(null)
 
   const [tocados, setTocados] = useState<Partial<Record<Campo, boolean>>>({})
   const [tentouEnviar, setTentouEnviar] = useState(false)
-  const { exibirInformacao, exibirErro } = useModal()
+  const { exibirInformacao, exibirErro, exibirConfirmacao } = useModal()
 
   const dados: DadosFormulario = {
     nome, descricao, dataHora, endereco, nivel,
     capacidadeMin, capacidadeMax, categoriaId, subcategoriaId
   }
   const erros = validarFormulario(dados)
+  const carregandoDados = carregandoCategorias || carregandoSubcategorias
+  const formularioValido = Object.keys(erros).length === 0 && !erroCategorias && !erroSubcategorias
+  const formularioValidoSemDescricao = Object.keys(erros).every(campo => campo === 'descricao')
+    && !erroCategorias && !erroSubcategorias
+  const podeGerarDescricao = formularioValidoSemDescricao && !gerandoDescricao && !publicando && !carregandoDados
+  const podePublicar = formularioValido && !gerandoDescricao && !publicando && !carregandoDados
+  const descricaoDesatualizada = contextoDescricaoAceita !== null
+    && contextoDescricaoAceita !== obterContextoDescricao(dados)
 
   function marcarTocado(campo: Campo) {
     setTocados(anterior => ({ ...anterior, [campo]: true }))
@@ -182,27 +204,12 @@ export default function CriarEvento({ token }: CriarEventoProps) {
   }, [categoriaId, token])
 
   async function handleGerarDescricao() {
-    if (gerandoDescricao || publicando) return
-
-    const camposIA: Campo[] = [
-      'nome', 'categoriaId', 'nivel', 'dataHora', 'endereco'
-    ]
-    const errosAtuais = validarFormulario(dados)
-    const camposInvalidos = camposIA.filter(campo => Boolean(errosAtuais[campo]))
-
-    if (camposInvalidos.length > 0 || erroCategorias) {
-      setTocados(anterior => ({
-        ...anterior,
-        ...Object.fromEntries(camposIA.map(campo => [campo, true]))
-      }))
-      const primeiro = camposInvalidos[0] ?? 'categoriaId'
-      const id = primeiro === 'nome' ? 'nomeEvento' : primeiro
-      document.getElementById(id)?.focus()
-      return
-    }
-
+    if (!podeGerarDescricao) return
+    const contextoGerado = obterContextoDescricao(dados)
     setGerandoDescricao(true)
     setDescricaoSugerida(null)
+    setContextoSugestao(null)
+
     try {
       const sugestao = await gerarDescricaoEvento({
         nomeEvento: nome.trim(),
@@ -213,6 +220,7 @@ export default function CriarEvento({ token }: CriarEventoProps) {
         endereco: endereco.trim()
       }, token)
       setDescricaoSugerida(sugestao)
+      setContextoSugestao(contextoGerado)
     } catch (error) {
       exibirErro(error instanceof Error
         ? error.message
@@ -225,21 +233,16 @@ export default function CriarEvento({ token }: CriarEventoProps) {
   function aceitarDescricaoSugerida() {
     if (!descricaoSugerida?.trim()) return
     setDescricao(descricaoSugerida.trim())
+    setContextoDescricaoAceita(contextoSugestao)
+    setContextoSugestao(null)
     setTocados(anterior => ({ ...anterior, descricao: true }))
     setDescricaoSugerida(null)
     document.getElementById('descricaoEvento')?.focus()
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function publicar() {
     if (publicando || gerandoDescricao) return
-
-    setTentouEnviar(true)
-    const errosAtuais = validarFormulario(dados)
-    if (Object.keys(errosAtuais).length > 0 || erroCategorias) {
-      const primeiroCampo = (Object.keys(errosAtuais)[0] ?? 'categoriaId') as Campo
-      document.getElementById(primeiroCampo === 'nome' ? 'nomeEvento' :
-        primeiroCampo === 'descricao' ? 'descricaoEvento' : primeiroCampo)?.focus()
+    if (Object.keys(validarFormulario(dados)).length > 0 || erroCategorias || erroSubcategorias) {
       return
     }
 
@@ -267,6 +270,8 @@ export default function CriarEvento({ token }: CriarEventoProps) {
       setCategoriaId('')
       setSubcategoriaId('')
       setDescricaoSugerida(null)
+      setContextoSugestao(null)
+      setContextoDescricaoAceita(null)
       setTocados({})
       setTentouEnviar(false)
 
@@ -276,6 +281,34 @@ export default function CriarEvento({ token }: CriarEventoProps) {
     } finally {
       setPublicando(false)
     }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (publicando || gerandoDescricao) return
+
+    setTentouEnviar(true)
+    const errosAtuais = validarFormulario(dados)
+    if (Object.keys(errosAtuais).length > 0 || erroCategorias || erroSubcategorias) {
+      const primeiroCampo = (Object.keys(errosAtuais)[0] ?? 'categoriaId') as Campo
+      document.getElementById(primeiroCampo === 'nome' ? 'nomeEvento' :
+        primeiroCampo === 'descricao' ? 'descricaoEvento' : primeiroCampo)?.focus()
+      return
+    }
+
+    if (descricaoDesatualizada) {
+      exibirConfirmacao(
+        'Os dados do evento foram alterados depois da geração da descrição com IA. ' +
+        'A descrição aceita pode não corresponder mais às informações atuais. ' +
+        'Revise o texto antes de publicar. Deseja publicar mesmo assim?',
+        () => { void publicar() },
+        'Descrição possivelmente desatualizada',
+        'Publicar mesmo assim'
+      )
+      return
+    }
+
+    void publicar()
   }
 
   return (
@@ -315,12 +348,12 @@ export default function CriarEvento({ token }: CriarEventoProps) {
               type="button"
               className="criar-evento-botao-ia"
               onClick={handleGerarDescricao}
-              disabled={gerandoDescricao || publicando || carregandoCategorias}
+              disabled={!podeGerarDescricao}
             >
               {gerandoDescricao ? 'Gerando sugestão...' : 'Gerar descrição com IA'}
             </button>
             <p className="criar-evento-ajuda">
-              Informe nome, categoria, nível, data e local antes de gerar.
+              Preencha os campos obrigatórios, exceto a descrição, antes de gerar.
             </p>
             {descricaoSugerida !== null && (
               <div className="criar-evento-sugestao">
@@ -342,7 +375,7 @@ export default function CriarEvento({ token }: CriarEventoProps) {
                   <button
                     type="button"
                     className="criar-evento-botao-secundario"
-                    onClick={() => setDescricaoSugerida(null)}
+                    onClick={() => { setDescricaoSugerida(null); setContextoSugestao(null) }}
                   >
                     Descartar sugestão
                   </button>
@@ -433,7 +466,7 @@ export default function CriarEvento({ token }: CriarEventoProps) {
 
         <div className="criar-evento-acoes">
           <p>Revise as informações antes de publicar o evento.</p>
-          <button type="submit" disabled={publicando || gerandoDescricao || carregandoCategorias}>
+          <button type="submit" disabled={!podePublicar}>
             {publicando ? 'Publicando...' : 'Publicar evento'}
           </button>
         </div>
