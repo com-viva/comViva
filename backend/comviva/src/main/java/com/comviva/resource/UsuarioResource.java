@@ -3,17 +3,10 @@ package com.comviva.resource;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.comviva.dto.Atualizar;
 import com.comviva.dto.Criar;
@@ -34,21 +27,24 @@ public class UsuarioResource {
     }
 
     @GetMapping("")
-    public ResponseEntity<List<UsuarioResponseDTO>> getAllUsuarios(@RequestParam(required = false) String nome) {
+    public ResponseEntity<List<UsuarioResponseDTO>> getAllUsuarios(
+            @RequestParam(required = false) String nome) {
         List<UsuarioResponseDTO> usuarios = usuarioService.findAllUsuarios();
+
         return ResponseEntity.ok(usuarios);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<UsuarioResponseDTO> getUsuarioById(@PathVariable Long id) {
-        UsuarioResponseDTO usuarioResponseDTO = usuarioService.findUsuarioById(id);
-        return ResponseEntity.ok(usuarioResponseDTO);
+    @GetMapping("/me")
+    public ResponseEntity<UsuarioResponseDTO> getUsuarioLogado(
+            @AuthenticationPrincipal UsuarioPrincipal usuario) {
+        return ResponseEntity.ok(usuarioService.findUsuarioById(usuario.id()));
     }
 
-    @GetMapping("/me")
-    public ResponseEntity<UsuarioResponseDTO> getUsuarioLogado(@AuthenticationPrincipal UsuarioPrincipal usuario) {
-        return ResponseEntity.ok(usuarioService.findUsuarioById(usuario.id()));
-    } 
+    @GetMapping("/{id}")
+    public ResponseEntity<UsuarioResponseDTO> getUsuarioById(@PathVariable Long id, @AuthenticationPrincipal UsuarioPrincipal usuario) {
+        validarProprioUsuario(id, usuario);
+        return ResponseEntity.ok(usuarioService.findUsuarioById(id));
+    }
 
     @PostMapping("")
     public ResponseEntity<Void> saveUsuario(@Validated(Criar.class) @RequestBody UsuarioRequestDTO usuarioRequestDTO) {
@@ -56,17 +52,35 @@ public class UsuarioResource {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}")
-    public ResponseEntity<Void> updateUsuario(@PathVariable Long id, @Validated(Atualizar.class) @RequestBody UsuarioUpdateDTO usuarioUpdateDTO) {
-        usuarioService.updateUsuario(id, usuarioUpdateDTO);
+    @PatchMapping("/me")
+    public ResponseEntity<Void> atualizarMeuPerfil( @AuthenticationPrincipal UsuarioPrincipal usuario,
+         @Validated(Atualizar.class) @RequestBody UsuarioUpdateDTO usuarioUpdateDTO) {
+        usuarioService.updateUsuario(usuario.id(),usuarioUpdateDTO);
         return ResponseEntity.noContent().build();
+    }
 
+    @PatchMapping("/{id}")
+    public ResponseEntity<Void> updateUsuario(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UsuarioPrincipal usuario,
+            @Validated(Atualizar.class) @RequestBody UsuarioUpdateDTO usuarioUpdateDTO) {
+
+        validarProprioUsuario(id, usuario);
+        usuarioService.updateUsuario(id, usuarioUpdateDTO);
+
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUsuario(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteUsuario(@PathVariable Long id, @AuthenticationPrincipal UsuarioPrincipal usuario) {
+        validarProprioUsuario(id, usuario);
         usuarioService.deactivateUsuario(id);
         return ResponseEntity.noContent().build();
+    }
 
+    private void validarProprioUsuario(Long id,UsuarioPrincipal usuario) {
+        if (!id.equals(usuario.id())) {
+            throw new AccessDeniedException("Você não possui permissão para acessar esta conta.");
+        }
     }
 }
