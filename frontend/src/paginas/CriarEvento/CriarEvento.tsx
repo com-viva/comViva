@@ -352,9 +352,6 @@ export default function CriarEvento({ token }: CriarEventoProps) {
             >
               {gerandoDescricao ? 'Gerando sugestão...' : 'Gerar descrição com IA'}
             </button>
-            <p className="criar-evento-ajuda">
-              Preencha os campos obrigatórios, exceto a descrição, antes de gerar.
-            </p>
             {descricaoSugerida !== null && (
               <div className="criar-evento-sugestao">
                 <label htmlFor="descricaoSugerida">Sugestão da IA — revise antes de usar</label>
