@@ -4,11 +4,12 @@ import './Modal.css'
 interface Props {
   titulo: string
   mensagem: string
+  textoConfirmar?: string
   onCancelar: () => void
   onConfirmar: () => void
 }
 
-export default function ModalConfirmacao({ titulo, mensagem, onCancelar, onConfirmar }: Props) {
+export default function ModalConfirmacao({ titulo, mensagem, textoConfirmar = 'Confirmar cancelamento', onCancelar, onConfirmar }: Props) {
   const dialogo = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -29,7 +30,7 @@ export default function ModalConfirmacao({ titulo, mensagem, onCancelar, onConfi
       <div className="modal-confirmacao-acoes">
         <button type="button" onClick={onCancelar} autoFocus>Voltar</button>
         <button type="button" className="modal-confirmacao-perigo" onClick={onConfirmar}>
-          Confirmar cancelamento
+          {textoConfirmar}
         </button>
       </div>
     </dialog>

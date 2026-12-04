@@ -1,10 +1,10 @@
-
 import { createContext, useContext } from 'react'
 
 export interface ModalContextType {
   exibirInformacao: (mensagem: string, titulo?: string) => void
   exibirAtencao: (mensagem: string, titulo?: string) => void
   exibirErro: (mensagem: string, titulo?: string) => void
+  exibirConfirmacao: (mensagem: string, aoConfirmar: () => void, titulo?: string, textoConfirmar?: string) => void
   fecharModal: () => void
 }
 

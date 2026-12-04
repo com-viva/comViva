@@ -1,4 +1,3 @@
-
 import { useCallback, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import ModalMensagem from './ModalMensagem'
@@ -15,6 +14,7 @@ interface DadosModal {
     titulo: string
     mensagem: string
     aoConfirmar?: () => void
+    textoConfirmar?: string
 }
 
 export default function ModalProvider({
@@ -58,9 +58,10 @@ export default function ModalProvider({
     const exibirConfirmacao = useCallback((
         mensagem: string,
         aoConfirmar: () => void,
-        titulo = 'Confirmar cancelamento'
+        titulo = 'Confirmar cancelamento',
+        textoConfirmar = 'Confirmar cancelamento'
     ) => {
-        setModal({ tipo: 'atencao', titulo, mensagem, aoConfirmar })
+        setModal({ tipo: 'atencao', titulo, mensagem, aoConfirmar, textoConfirmar })
     }, [])
 
     const contexto = useMemo(() => ({exibirInformacao, exibirAtencao, exibirErro, exibirConfirmacao, fecharModal}),
@@ -74,6 +75,7 @@ export default function ModalProvider({
                 <ModalConfirmacao
                     titulo={modal.titulo}
                     mensagem={modal.mensagem}
+                    textoConfirmar={modal.textoConfirmar}
                     onCancelar={fecharModal}
                     onConfirmar={() => {
                         const acao = modal.aoConfirmar
