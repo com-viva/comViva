@@ -1,0 +1,42 @@
+.senha-input {
+  position: relative;
+  width: 100%;
+}
+
+.senha-input input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 52px;
+}
+
+.senha-input__alternar {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #8746cb;
+  cursor: pointer;
+}
+
+.senha-input__alternar:hover {
+  background: rgba(135, 70, 203, 0.08);
+}
+
+.senha-input__alternar:focus-visible {
+  outline: 2px solid #8746cb;
+  outline-offset: 2px;
+}
+
+/* Mantém a mesma altura e alinhamento dos campos do Login. */
+.login-form .senha-input input {
+  min-height: 50px;
+}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { cadastrarUsuario } from '../../services/api'
+import SenhaInput from '../../componentes/SenhaInput/SenhaInput'
 import './Cadastro.css'
 
 interface CadastroProps {
@@ -133,11 +134,10 @@ export default function Cadastro({
 
                     <div className="cadastro-field">
                         <label htmlFor="senha-cadastro">Senha</label>
-                        <input
+                        <SenhaInput
                             id="senha-cadastro"
-                            type="password"
                             value={senha}
-                            onChange={e => setSenha(e.target.value)}
+                            onChange={setSenha}
                             placeholder="Mínimo de 6 caracteres"
                             autoComplete="new-password"
                             minLength={6}
@@ -149,11 +149,10 @@ export default function Cadastro({
                         <label htmlFor="confirmarSenha">
                             Confirmar senha
                         </label>
-                        <input
+                        <SenhaInput
                             id="confirmarSenha"
-                            type="password"
                             value={confirmarSenha}
-                            onChange={e => setConfirmarSenha(e.target.value)}
+                            onChange={setConfirmarSenha}
                             placeholder="Digite novamente sua senha"
                             autoComplete="new-password"
                             required

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import SenhaInput from '../../componentes/SenhaInput/SenhaInput'
 import './Login.css'
 
 interface LoginProps {
@@ -60,11 +61,10 @@ export default function Login({
 
           <div className="form-field">
             <label htmlFor="senha">Senha</label>
-            <input
+            <SenhaInput
               id="senha"
-              type="password"
               value={senha}
-              onChange={(event) => setSenha(event.target.value)}
+              onChange={setSenha}
               placeholder="Digite sua senha"
               autoComplete="current-password"
               required
@@ -81,11 +81,11 @@ export default function Login({
 
           {erro && <p role="alert" className="login-error">{erro}</p>}
 
-{mensagem && (
-  <p className="login-success" role="status">
-    {mensagem}
-  </p>
-)}
+          {mensagem && (
+            <p className="login-success" role="status">
+              {mensagem}
+            </p>
+          )}
           <button
             type="submit"
             className="login-button"
