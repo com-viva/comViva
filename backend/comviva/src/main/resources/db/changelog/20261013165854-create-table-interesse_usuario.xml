@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+
+    <changeSet id="20261013165854" author="zamba-cl">
+        <createTable tableName="interesse_usuario">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="usuario_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="categoria_id" type="bigint">
+                <constraints nullable="true"/>
+            </column>
+            <column name="subcategoria_id" type="bigint">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+        
+        <addForeignKeyConstraint
+            baseTableName="interesse_usuario"
+            baseColumnNames="usuario_id"
+            constraintName="fk_interesse_usuario_usuario"
+            referencedTableName="usuario"
+            referencedColumnNames="id"
+        />
+
+        <addForeignKeyConstraint
+            baseTableName="interesse_usuario"
+            baseColumnNames="categoria_id"
+            constraintName="fk_interesse_usuario_categoria"
+            referencedTableName="categoria"
+            referencedColumnNames="id"
+        />
+
+        <addForeignKeyConstraint
+            baseTableName="interesse_usuario"
+            baseColumnNames="subcategoria_id"
+            constraintName="fk_interesse_usuario_subcategoria"
+            referencedTableName="subcategoria"
+            referencedColumnNames="id"
+        />
+    </changeSet>
+
+</databaseChangeLog>
